@@ -96,7 +96,7 @@ On macOS it will be inside the app bundle, for example:
 
 KeeWeb supports KeePassXC-Browser, however, there may be integration issues. The installation is intentionally made hard and you're encouraged to use our own extension instead.
 
-❗️ If you still decide to use KeePassXC-Browser with KeeWeb, please note: issues will face must be reported to KeeWeb bugtracker, not to KeePassXC.
+❗️ If you still decide to use KeePassXC-Browser with KeeWeb, please note: all issues you will face must be reported to the KeeWeb bugtracker, not to KeePassXC.
 
 Installation:
 
