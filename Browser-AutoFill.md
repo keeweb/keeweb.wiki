@@ -102,4 +102,4 @@ Installation:
 
 1. Install the browser extension itself
 2. Connect it to KeePassXC, this will create a native manifest
-3. Find that manifest as it's described above and replace the proxy path with `keeweb-native-messaging-host` with its corresponding path
+3. Find that manifest as it's described [above](#other-browsers) and replace the proxy path with `keeweb-native-messaging-host` with its corresponding path
