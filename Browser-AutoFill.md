@@ -91,3 +91,15 @@ On macOS it will be inside the app bundle, for example:
 - [Google Chrome](https://developer.chrome.com/docs/apps/nativeMessaging/#native-messaging-host-location)
 - [Mozilla Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging#setup)
 - [Microsoft Edge](https://docs.microsoft.com/en-us/microsoft-edge/extensions-chromium/developer-guide/native-messaging?tabs=windows#step-3---copy-the-native-messaging-host-manifest-file-to-your-system)
+
+## KeePassXC-Browser
+
+KeeWeb supports KeePassXC-Browser, however, there may be integration issues. The installation is intentionally made hard and you're encouraged to use our own extension instead.
+
+❗️ If you still decide to use KeePassXC-Browser with KeeWeb, please note: issues will face must be reported to KeeWeb bugtracker, not to KeePassXC.
+
+Installation:
+
+1. Install the browser extension itself
+2. Connect it to KeePassXC, this will create a native manifest
+3. Find that manifest as it's described above and replace the proxy path with `keeweb-native-messaging-host` with its corresponding path
