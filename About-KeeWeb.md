@@ -12,4 +12,7 @@ This page lists different links where KeeWeb is featured:
 [Switch Extension: The Ultimate List of Apps & Software For Password Management](https://switchextension.com/blog/password-management-apps-and-software-list/)
 > Switch is a productivity tool for busy digital workers. It helps you work quicker than ever before by streamlining your workstation and cutting down time wastage in your browser.
 
+[Free apps for me: KeeWeb Software Review](https://freeappsforme.com/keeweb-software-review/)
+> Freeappsforme team reviews free and freemium apps that are worth downloading.
+
 We're grateful for any mentions of KeeWeb! 🙏 
