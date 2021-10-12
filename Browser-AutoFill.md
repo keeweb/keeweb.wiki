@@ -81,6 +81,11 @@ On macOS it will be inside the app bundle, for example:
     "path": "/Applications/KeeWeb.app/Contents/MacOS/util/keeweb-native-messaging-host"
 ```
 
+On Linux the installation path depends on the distribution you used, for example it can be:
+```
+    "path": "/usr/share/keeweb-desktop/keeweb-native-messaging-host"
+```
+
 2. For Windows: add a registry key as described in the guide below
 
 3. Some browsers may need a restart
