@@ -89,3 +89,8 @@ It's possible to backup files to your IMAP mailbox using [mailbox-backup](https:
 ## Synology
 
 You can find some information in [this issue](https://github.com/keeweb/keeweb/issues/703#issuecomment-326404286).
+
+## Hiding your WebDAV server
+
+Keep in mind that your WebDAV server will be exposed to Internet, if you would like to expose KeeWeb together with it.  
+To hide it, you can for example proxy requests to your internal WebDAV host and then point KeeWeb to the proxied address.
