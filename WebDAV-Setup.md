@@ -311,7 +311,7 @@ Use the following example configurations as a guide for your own setup.
 <br />
 
 ### Traefik
-The following examples can be used with Traefik. Pick one of the following methods, either utilizing a dynamic config, or `docker-compose.yml` labels; do NOT pick both.
+The following examples can be used with Traefik. Pick one of the following methods, either utilizing a dynamic config, or **`📄 docker-compose.yml`** labels; do NOT pick both.
 
 <br />
 
@@ -326,7 +326,7 @@ The **dynamic configuration** method requires you to have created a dynamic conf
 
 <br />
 
-Open your Traefik's static configuration file **`static.yml`** and add the following:
+Open your Traefik's static configuration file **`📄 static.yml`** and add the following:
 
 ```yml
 providers:
@@ -345,11 +345,11 @@ providers:
 In the code above, we are creating two providers:
 
 - Docker
-- File _(which defines our `dynamic.yml` file)_
+- File _(which defines our **`📄 dynamic.yml`** file)_
 
 <br />
 
-Also in your `static.yml`, you must define your **entrypoints**. In our example, we will create two:
+Also in your **`📄 static.yml`**, you must define your **entrypoints**. In our example, we will create two:
 
 - entryPoint `http` will be assigned to port `80`
 - entryPoint `https` will be assigned to port `443`
@@ -375,7 +375,7 @@ Since KeeWeb WebDAV requires https / SSL, we added an additional set of instruct
 
 You will understand what these entryPoints are for in a moment, once we create our **[dynamic config](#method-dynamic)** below.
 
-Save your static file. Next, create a **`dynamic.yml`** and add the following:
+Save your static file. Next, create a **`📄 static.yml`** and add the following:
 
 ```yml
 http:
@@ -490,7 +490,7 @@ Finally, we've created a **Service** with a **loadBalancer**; which will tell Tr
 
 <br />
 
-The final step is setting up our **dynamic config** is to locate and open your Traefik `docker-compose.yml`. We need to add one additional mounted volume which leads directly to our new dynamic file.
+The final step is setting up our **dynamic config** is to locate and open your Traefik **`📄 docker-compose.yml`**. We need to add one additional mounted volume which leads directly to our new dynamic file.
 
 ```yml
     traefik:
@@ -605,7 +605,7 @@ services:
 
 At this point, you should have Traefik configured to properly route your instance of WebDAV when you access the configured `webdav.domain.lan`.
 
-If you have the [Traefik dashboard](https://doc.traefik.io/traefik/operations/dashboard/) enabled in your `static.yml` file, you can access the Traefik dashboard and check for any errors that may appear in your routers. The following image is an example of a properly configured setup which includes WebDAV, Traefik, and our redirect routers:
+If you have the [Traefik dashboard](https://doc.traefik.io/traefik/operations/dashboard/) enabled in your **`📄 static.yml`** file, you can access the Traefik dashboard and check for any errors that may appear in your routers. The following image is an example of a properly configured setup which includes WebDAV, Traefik, Keeweb, and our redirect routers:
 
 <br />
 
