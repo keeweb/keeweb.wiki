@@ -12,7 +12,7 @@
 #### Self-hosting and configuration
 
 [Configuration](Configuration)  
-[WebDAV Setup](WebDAV%20Config)  
+[WebDAV Setup](WebDAV-Setup)  
 [Dropbox and GDrive](Dropbox%20and%20GDrive)
 
 #### Developing and extending KeeWeb
