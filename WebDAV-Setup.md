@@ -609,7 +609,7 @@ If you have the [Traefik dashboard](https://doc.traefik.io/traefik/operations/da
 
 <br />
 
-<p align="center"><img style="width: 85%;text-align: center;" src="img/traefik/01.png"></p>
+<p align="center"><img style="width: 85%;text-align: center;" src="img/webdav/traefik/01.png"></p>
 
 <br />
 
