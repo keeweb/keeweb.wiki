@@ -446,6 +446,19 @@ http:
 
 <br />
 
+> [!WARNING]
+> If you decide to use `accessControlAllowHeaders: '*'`, instead of listing each header name, you MUST define the `authorization` header additionally. The `authorization` header is not covered or included in the wildcard `*`
+>
+> ```yml
+> accessControlAllowHeaders:
+>    - '*'
+>    - 'authorization'
+> ```
+>
+> Failure to do this will result in a `401 (unauthorized)` error.
+
+<br />
+
 Ensure you change the `rule` property to your desired domain.
 
 ```yml
