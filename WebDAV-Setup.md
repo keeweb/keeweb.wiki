@@ -13,6 +13,7 @@
   - [Traefik](#traefik)
     - [Method: Dynamic](#method-dynamic)
     - [Method: Labels](#method-labels)
+    - [Final Notes](#final-notes)
   - [Apache](#apache)
   - [Nginx](#nginx)
   - [Caddy](#caddy)
@@ -489,17 +490,68 @@ Finally, we've created a **Service** with a **loadBalancer**; which will tell Tr
 
 <br />
 
-If you have completed the steps above and set up a Traefik **[dynamic config file](#method-dynamic)**, you can **skip** the instructions below for setting WebDAV up using Traefik **[labels](#method-labels)**. You should not use both, as they will conflict.
+The final step is setting up our **dynamic config** is to locate and open your Traefik `docker-compose.yml`. We need to add one additional mounted volume which leads directly to our new dynamic file.
+
+```yml
+    traefik:
+        container_name: traefik
+        image: traefik:latest
+        restart: unless-stopped
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - /etc/localtime:/etc/localtime:ro
+            - ./config/traefik.yml:/etc/traefik/traefik.yml:ro
+            - ./config/dynamic.yml:/etc/traefik/dynamic.yml:ro
+```
+
+<br />
+
+You must ensure you add a new volume like shown below:
+
+```yml
+/config/dynamic.yml:/etc/traefik/dynamic.yml:ro
+```
+
+<br />
+
+On your host machine, make sure you place the **`📄dynamic.yml`** file in a sub-folder called **`📁 config`**, which should be inside the same folder where your Traefik's **`📄 docker-compose.yml`** file is. If you want to change this location, ensure you change the mounted volume path above.
+
+For our example, we are using the following structure:
+
+```
+📁 traefik
+   📄 docker-compose.yml          traefik container docker compose file
+   📄 .env                        env variables (optional)
+   📁 config
+      📄 static.yml               static config
+      📄 dynamic.yml              dynamic config
+```
+
+<br />
+
+If you have completed the steps above and set up a Traefik **[dynamic config file](#method-dynamic)**, you can **[skip](#final-notes)** the instructions below for setting WebDAV up using Traefik **[labels](#method-labels)**. You should not use both, as they will conflict.
+
+<br />
+
+> [!WARNING]
+> If you are setting up a Traefik dynamic file for the first time using this guide; you **must** give your Traefik instance a restart so that it can mount your new volume and load the file providers you defined in your **`📄 static.yml`**.
+>
+> Any future changes to your **`📄dynamic.yml`** file do not require a restart.
+>
+> ```shell
+> cd /path/to/traefik/folder
+> docker compose down && docker compose up -d
+> ```
 
 <br />
 
 #### Method: Labels
 
-The alternative to using Traefik's **[dynamic config file](#method-dynamic)**, is to use hard-coded labels inside your **`docker-compose.yml`**. The downside to using labels over a dynamic config is that if you change your values later, you must restart Traefik. 
+The alternative to using Traefik's **[dynamic config file](#method-dynamic)**, is to use hard-coded labels inside your **`📄 docker-compose.yml`**. The downside to using labels over a dynamic config is that if you change your values later, you must restart Traefik. 
 
 Whereas with a **[dynamic config](#method-dynamic)**, you can make changes to the config file, and changes are hot loaded automatically without a need to restart Traefik for those changes to take affect.
 
-Open your container's **`docker-compose.yml`** and add the following:
+Open your webdav container's **`📄 docker-compose.yml`** and add the following:
 
 ```yml
 services:
@@ -546,6 +598,20 @@ services:
             - traefik.http.middlewares.cors.headers.accessControlAllowCredentials=true
             - traefik.http.middlewares.cors.headers.accessControlMaxAge=1728000
 ```
+
+<br />
+
+#### Final Notes
+
+At this point, you should have Traefik configured to properly route your instance of WebDAV when you access the configured `webdav.domain.lan`.
+
+If you have the [Traefik dashboard](https://doc.traefik.io/traefik/operations/dashboard/) enabled in your `static.yml` file, you can access the Traefik dashboard and check for any errors that may appear in your routers. Can example of a proper configuration is shown below:
+
+<br />
+
+<p align="center"><img style="width: 85%;text-align: center;" src="img/traefik/01.png"></p>
+
+<br />
 
 <br />
 
