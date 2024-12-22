@@ -1,5 +1,13 @@
 - [Setting Up WebDAV](#setting-up-webdav)
   - [Windows IIS + WebDAV](#windows-iis--webdav)
+    - [Install](#install)
+    - [Create Virtual Directory](#create-virtual-directory)
+    - [Create Bindings](#create-bindings)
+    - [SSL](#ssl)
+    - [Authentication](#authentication)
+    - [Create User \& Assign Group](#create-user--assign-group)
+    - [WebDAV Authoring](#webdav-authoring)
+    - [Restart WebDAV](#restart-webdav)
 - [CORS Headers](#cors-headers)
 - [Example Configurations](#example-configurations)
   - [Traefik](#traefik)
@@ -26,7 +34,18 @@ The following are some quick-start guides on how to get WebDAV going. These guid
 
 ### Windows IIS + WebDAV
 
-To get Keeweb + WebDAV sync functioning utilizing IIS, ensure you install IIS on your system. Open **Powershell** with **administrative permissions** and run the following command:
+This section will explain how to quickly get IIS + WebDAV installed on your Windows system.
+
+#### Install
+To install IIS on your system, open **Powershell** with **admin** permissions.
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/01.gif"></p>
+
+<br />
+
+Run the following command:
 
 ```powershell
 $feats = @("IIS-WebServerRole","IIS-WebServer","IIS-CommonHttpFeatures","IIS-HttpErrors","IIS-Security","IIS-RequestFiltering","IIS-WebServerManagementTools","IIS-DigestAuthentication","IIS-StaticContent","IIS-DefaultDocument","IIS-DirectoryBrowsing","IIS-WebDAV","IIS-BasicAuthentication","IIS-ManagementConsole");foreach ($feat in $feats) {Enable-WindowsOptionalFeature -Online -FeatureName $feat};New-SelfSignedCertificate -DnsName self-signed -CertStoreLocation cert:\LocalMachine\My;& "$env:windir\system32\inetsrv\InetMgr.exe";
@@ -34,9 +53,130 @@ $feats = @("IIS-WebServerRole","IIS-WebServer","IIS-CommonHttpFeatures","IIS-Htt
 
 <br />
 
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/02.gif"></p>
+
+<br />
+
 After a few moments, IIS should install, and then **Internet Information Services Manager / IIS** should launch on your system.
 
-You will need to create a user account which will be utilized to sign into your WebDAV server, open your Windows start menu, find **Run** and type the command `compmgmt.msc`.
+<br />
+
+#### Create Virtual Directory
+
+- In the left side **Connections** column, expand your computer name, expand **Sites**
+- Right-click on **Default Web Site**
+- Select **Add Virtual Directory**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/03.png"></p>
+
+<br />
+
+- For **Alias**, type in **`WebDAV`**
+- Under **Physical Path**, select the folder on your computer you want to make available via WebDAV
+- Click **OK**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/04.png"></p>
+
+<br />
+
+#### Create Bindings
+
+Next, we need to create a **Binding**, go back to the IIS main window and perform the following:
+
+- In the left-side **Connections** panel, locate **Default Website**
+- Right-click on **Default Website** and select **Bindings**
+- You can also find this button on the far right side of the IIS window
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/05.png"></p>
+
+<br />
+
+- Click the **Add** button on the far right side
+- On the new window, for **Type**, select **`https`**
+- Leave **IP Address** as **`All Unassigned`** unless you know what you are doing
+- For **Port**, type **`8443`**
+- The **Hostname** is _optional_
+- Under **SSL Certificate**, select **`self-signed`**
+  - This certificate was generated when we first ran the Powershell command
+- Click **OK**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/06.png"></p>
+
+<br />
+
+Once your binding is removed, go back to the **Edit Bindings** window and you may see http / port 80 in the list; you can delete this since Keeweb's WebDAV sync functionality cannot use it. Afterward, close the **Site Bindings** window as we are done with this section.
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/07.png"></p>
+
+<br />
+
+#### SSL
+
+Next, we will adjust a few settings for **SSL**.
+
+- In the left-side **Connections** panel, locate **Default Website** and select it
+- In the middle of the interface, find and double-click **SSL**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/08.png"></p>
+
+<br />
+
+- Enable **Require SSL**
+- Under **Client Certificates**, select **`Ignore`**
+- On the right-side, click **Apply**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/09.png"></p>
+
+<br />
+
+#### Authentication
+
+- In the left-side **Connections** panel, locate **Default Website** and select it
+- In the middle of the interface, find and double-click **Authentication**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/10.png"></p>
+
+<br />
+
+For our example, we will use the following:
+
+> [!NOTE]
+> Keeweb **`v1.19.0`** introduced support for **Digest Authentication**
+
+- Set **Anonymous Authentication** to **`enabled`**
+- Set **Basic Authentication** to **`enabled`**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/11.png"></p>
+
+<br />
+
+#### Create User & Assign Group
+
+You will need to create a user account which will be utilized to sign into your WebDAV server, open your Windows start menu, find **Run** and type the command:
+
+```shell
+compmgmt.msc
+```
+
+<br />
 
 This should open the **Computer Management** app. On the left side, expand the top menu, and locate the option **Users**.
 - Computer Management (Local)
@@ -55,6 +195,10 @@ On the **Users** tab, right-click in the white area and select **New User**. Cre
 
 <br />
 
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/12.png"></p>
+
+<br />
+
 > [!WARNING]
 > If you leave _**User must change password at logon**_ enabled, and attempt to connect to your WebDAV server in Keeweb, you will receive a `401 - Unauthorized` error and will be unable to connect.
 
@@ -65,6 +209,74 @@ After the user is created, go back to the left-side menu and select **Groups**. 
 The **Members** box at the bottom may be cleared. Click the **Add** button, and locate the user you just created in the earlier step. 
 
 Type the base username and click **Check names** to the right. It should auto-fill the exact path to your new username. Save the change and close the window.
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/13.gif"></p>
+
+<br />
+
+You can close out of the Computer Management window and go back to **IIS**.
+
+<br />
+
+#### WebDAV Authoring
+
+Now that you have created a new user and group assignment from the [previous step](#create-user--assign-group); it's time to tell WebDAV how permissions should work.
+
+- Go back to the home screen of IIS
+- In the left-side **Connections** panel, locate **Default Website** and select it
+- In the middle of the interface, find and double-click **WebDAV Authoring Rules**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/14.png"></p>
+
+<br />
+
+- Click **Enable WebDAV** under the **Actions** section on the right column
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/15.png"></p>
+
+<br />
+
+- Click **Add Authoring Rule** under the **Actions** section on the right side
+- Select **`All Content`** under **Allow access to**
+- Select **`All Users`** under **Allow access to this content to**
+- Enable the permissions **`Read`** and **`Write`**
+- Click **OK** to save
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/16.png"></p>
+
+<br />
+
+#### Restart WebDAV
+
+The last step is to restart WebDAV.
+
+- Go back to the home screen of IIS
+- In the left-side **Connections** panel, locate **Default Website** and select it
+- On the far right side under **Manage Website**, click **`Restart`**
+
+<br />
+
+<p align="center"><img style="width: 70%;text-align: center;" src="img/webdav/iis/17.png"></p>
+
+<br />
+
+The basics of your new IIS hosted WebDAV server are complete and you should be able to access the index of the server by opening your browser and going to:
+
+```
+https://localhost:8443
+```
+
+<br />
+
+Bare in mind that you may decide to change a few of the settings we've configured above, including your SSL certificate within the **[Create Bindings](#create-bindings)** section, or you may choose to restrict access to certain users as explained in the section **[WebDAV Authoring](#webdav-authoring)**. Play with the settings, and see what fits best for your setup.
 
 <br />
 
