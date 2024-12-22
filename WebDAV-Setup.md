@@ -605,7 +605,7 @@ services:
 
 At this point, you should have Traefik configured to properly route your instance of WebDAV when you access the configured `webdav.domain.lan`.
 
-If you have the [Traefik dashboard](https://doc.traefik.io/traefik/operations/dashboard/) enabled in your `static.yml` file, you can access the Traefik dashboard and check for any errors that may appear in your routers. Can example of a proper configuration is shown below:
+If you have the [Traefik dashboard](https://doc.traefik.io/traefik/operations/dashboard/) enabled in your `static.yml` file, you can access the Traefik dashboard and check for any errors that may appear in your routers. The following image is an example of a properly configured setup which includes WebDAV, Traefik, and our redirect routers:
 
 <br />
 
