@@ -795,7 +795,7 @@ Change `XX.XX.XX.XX` to the IP address you will be using to access your WebDAV s
 
 If your website is behind Cloudflare's proxy service, you need to modify your whitelist so that you can automatically allow Cloudflare's IP addresses through. This means your whitelist middleware will look a bit different.
 
-In the example below, we will add forwardedHeaders -> trustedIPs and add all of Cloudflare's IPs to the list which are available here:
+In the example below, we will add `ipStrategy` -> `excludedIPs` and add all of Cloudflare's IPs to the list which are available here:
 
 - https://cloudflare.com/ips/
 
