@@ -447,9 +447,9 @@ http:
 <br />
 
 > [!WARNING]
-> In the example CORS header rules above, we list each permission individually.
+> In the example CORS header rules above **`webdav-cors`**, we list each permission individually. One on each line.
 > 
-> If you decide to use `accessControlAllowHeaders: '*'`, instead of listing each header name like the example above, you MUST define the `authorization` header additionally. The `authorization` header is not covered or included in the wildcard `*`
+> If you decide to use `accessControlAllowHeaders: '*'`, instead of listing each header name like the example above, you MUST define the `authorization` header additionally. The `authorization` header is **not** covered or included in the wildcard `*`
 >
 > ```yml
 > accessControlAllowHeaders:
