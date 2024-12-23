@@ -447,7 +447,9 @@ http:
 <br />
 
 > [!WARNING]
-> If you decide to use `accessControlAllowHeaders: '*'`, instead of listing each header name, you MUST define the `authorization` header additionally. The `authorization` header is not covered or included in the wildcard `*`
+> In the example CORS header rules above, we list each permission individually.
+> 
+> If you decide to use `accessControlAllowHeaders: '*'`, instead of listing each header name like the example above, you MUST define the `authorization` header additionally. The `authorization` header is not covered or included in the wildcard `*`
 >
 > ```yml
 > accessControlAllowHeaders:
