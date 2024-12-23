@@ -20,7 +20,14 @@
 - [Custom Certificates](#custom-certificates)
 - [IMAP mailbox backups](#imap-mailbox-backups)
 - [Synology](#synology)
-- [Hiding your WebDAV server](#hiding-your-webdav-server)
+- [Secure your WebDAV server](#secure-your-webdav-server)
+  - [Traefik](#traefik-1)
+    - [Non-Cloudflare Users](#non-cloudflare-users)
+    - [Cloudflare Users](#cloudflare-users)
+    - [Applying Whitelist Middleware](#applying-whitelist-middleware)
+      - [Method: Dynamic Config](#method-dynamic-config)
+      - [Method: Labels](#method-labels-1)
+  - [Additional Security Measures](#additional-security-measures)
 
 <br />
 
@@ -747,8 +754,178 @@ You can find some information in [this issue](https://github.com/keeweb/keeweb/i
 
 <br />
 
-## Hiding your WebDAV server
+## Secure your WebDAV server
 
 Keep in mind that your WebDAV server will be exposed to Internet, if you would like to expose KeeWeb together with it.  
 
 To hide it, you can for example proxy requests to your internal WebDAV host and then point KeeWeb to the proxied address.
+
+<br />
+
+### Traefik
+
+If using the [Traefik](#traefik) reverse proxy instructions above, you will want to lock down your WebDAV server. For this, we will utilize Traefik **middleware**.
+
+There are two options below, pick the option depending on your setup.
+
+- [Users who do NOT have Cloudflare behind their domain](#non-cloudflare-users)
+- [Users who DO have Cloudflare behind their domain](#cloudflare-users)
+
+<br />
+
+#### Non-Cloudflare Users
+Open your **`📄 dynamic.yml` and add the following:
+
+```yml
+        whitelist:
+            ipAllowList:
+                sourceRange:
+                    - "XX.XX.XX.XX"
+                ipStrategy:
+                    depth: 0
+```
+
+<br />
+
+Change `XX.XX.XX.XX` to the IP address you will be using to access your WebDAV server. You can add as many IPs as you want to whitelist. It also accepts blocks of IPs with the format `XX.XX.XX.XX/32`.
+
+<br />
+
+#### Cloudflare Users
+
+If your website is behind Cloudflare's proxy service, you need to modify your whitelist so that you can automatically allow Cloudflare's IP addresses through. This means your whitelist middleware will look a bit different.
+
+In the example below, we will add forwardedHeaders -> trustedIPs and add all of Cloudflare's IPs to the list which are available here:
+
+- https://cloudflare.com/ips/
+
+```yml
+        whitelist:
+            ipAllowList:
+                sourceRange:
+                    - "XX.XX.XX.XX"
+
+                ipStrategy:
+                    excludedIPs:
+                        # Cloudflare IP List
+                        # These will be ignored and the next IP in line will be checked
+                        - "103.21.244.0/22"
+                        - "103.22.200.0/22"
+                        - "103.31.4.0/22"
+                        - "104.16.0.0/13"
+                        - "104.24.0.0/14"
+                        - "108.162.192.0/18"
+                        - "131.0.72.0/22"
+                        - "141.101.64.0/18"
+                        - "162.158.0.0/15"
+                        - "172.64.0.0/13"
+                        - "173.245.48.0/20"
+                        - "188.114.96.0/20"
+                        - "190.93.240.0/20"
+                        - "197.234.240.0/22"
+                        - "198.41.128.0/17"
+                        - "10.11.0.0/16"
+                        - "2400:cb00::/32"
+                        - "2606:4700::/32"
+                        - "2803:f800::/32"
+                        - "2405:b500::/32"
+                        - "2405:8100::/32"
+                        - "2a06:98c0::/29"
+                        - "2c0f:f248::/32"
+```
+
+<br />
+
+#### Applying Whitelist Middleware
+
+Once you have created your whitelist middleware, it's time to apply it. Depending on how you have set up Traefik, pick one of the two options below; do **NOT** use both.
+
+- [Method: Dynamic Config](#method-dynamic-config)
+- [Method: Labels](#method-labels-1)
+
+<br />
+
+##### Method: Dynamic Config
+
+If you configured WebDAV and Traefik utilizing the **`📄 dynamic.yml`** file, add the `whitelist@file` **middleware** to your `webdav-https` router within your dynamic file:
+
+```yml
+    routers:
+        webdav-https:
+            service: "webdav"
+            rule: "Host(`webdav.localhost`) || Host(`webdav.{{ env "SERVER_DOMAIN" }}`)"
+            entryPoints:
+                - https
+            middlewares:
+                - webdav-cors
+                - whitelist@file
+```
+
+<br />
+
+Save the file, and you should now have a whitelist restriction in place for connections attempting to access your WebDAV server.
+
+After you're finished, check out the section **[Additional Security Measures](#additional-security-measures)**.
+
+<br />
+
+##### Method: Labels
+
+For users who used the [Labels method](#method-labels) to set up WebDAV and Traefik, add a new **middleware** to `traefik.http.routers.webdav-https`. 
+
+We are adding ours to the very last line of the example below:
+
+```yml
+services:
+    webdav:
+        container_name: webdav
+        image: docker.io/jandi/webdav
+        restart: unless-stopped
+        volumes:
+            - ./data/web:/var/www
+        environment:
+            - PUID=1000
+            - PGID=1000
+            - TZ=Europe/Berlin
+            - WEBDAV_USERNAME=username
+            - WEBDAV_PASSWORD=secret-password
+        labels:
+
+            #   Enable Traefik
+            - traefik.enable=true
+
+            #   Router > http
+            - traefik.http.routers.webdav-http.rule=Host(`webdav.localhost`) || Host(`webdav.domain.lan`)
+            - traefik.http.routers.webdav-http.service=webdav
+            - traefik.http.routers.webdav-http.entrypoints=http
+            - traefik.http.routers.webdav-http.middlewares=https-redirect@file
+
+            #   Router > https
+            - traefik.http.routers.webdav-https.rule=Host(`webdav.localhost`) || Host(`webdav.domain.lan`)
+            - traefik.http.routers.webdav-https.service=webdav
+            - traefik.http.routers.webdav-https.entrypoints=https
+            - traefik.http.routers.webdav-https.tls=true
+            - traefik.http.routers.webdav-https.tls.certresolver=cloudflare
+            - traefik.http.routers.webdav-https.tls.domains[0].main=domain.lan
+            - traefik.http.routers.webdav-https.tls.domains[0].sans=*.domain.lan
+            - traefik.http.routers.webdav-https.middlewares=whitelist@file
+```
+
+<br />
+
+Ensure you give Traefik and your WebDAV containers a restart. Afterward, you should now be filtering IP addresses that attempt to access your WebDAV server.
+
+After you're finished, check out the section **[Additional Security Measures](#additional-security-measures)**.
+
+<br />
+
+### Additional Security Measures
+
+The guides above are just a few ways to restrict traffic, but there are many more ways.
+
+- [ConfigServer Firewall](https://github.com/Aetherinox/csf-firewall/)
+- [Geographical Blacklists / Whitelists](https://docs.nginx.com/nginx/admin-guide/security-controls/controlling-access-by-geoip/)
+- [Iptable rules](https://linux.die.net/man/8/iptables)
+- [Portmaster](https://safing.io/)
+- [Traefik Geographical Blocking Middleware](https://github.com/PascalMinder/geoblock)
+- [UFW Firewall](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-firewall-with-ufw-on-ubuntu)
